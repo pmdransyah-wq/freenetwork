@@ -109,7 +109,17 @@ class FreeVpnService : VpnService() {
             val last = prefs.get("last_server")
             if (request.getString("mode") == "vpn") {
                 val sorted = (0 until nodes.length()).map { nodes.getJSONObject(it) }
-                    .sortedBy { if (it.optString("config").hashCode().toString() == last) 0 else 1 }
+                    .sortedBy {
+                        val config = it.optString("config")
+                        // Lalu TCP 443, yang paling jarang diblokir operator seluler
+                        val tcp = Regex("(?m)^proto\\s+tcp").containsMatchIn(config)
+                        when {
+                            config.hashCode().toString() == last -> 0
+                            tcp && Regex("(?m)^remote\\s+\\S+\\s+443\\b").containsMatchIn(config) -> 1
+                            tcp -> 2
+                            else -> 3
+                        }
+                    }
                 // Jika pengguna memilih server sendiri, pilihan itu tetap pertama
                 if (!request.optBoolean("chosen")) nodes = JSONArray(sorted)
             }
@@ -179,7 +189,7 @@ class FreeVpnService : VpnService() {
     }.getOrNull()
 
     private fun verify(id: Int): String? {
-        val deadline = System.currentTimeMillis() + 12000
+        val deadline = System.currentTimeMillis() + 20000
         Thread.sleep(1500)
         while (!stale(id) && System.currentTimeMillis() < deadline) {
             trace()?.let { return it }

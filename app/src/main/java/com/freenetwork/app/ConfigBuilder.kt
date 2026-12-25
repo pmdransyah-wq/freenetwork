@@ -29,6 +29,8 @@ object ConfigBuilder {
         require(servers.isNotEmpty()) { "Baris 'remote' tidak ada di file .ovpn" }
         val tls = obj("certificate" to requireNotNull(block(text, "ca")) { "Blok <ca> tidak ada" },
             "certificate_profile" to "insecure", "version_min" to "1.0")
+        // Samakan dengan OpenVPN: jenis sertifikat server hanya diperiksa bila file .ovpn memintanya
+        if (options.none { it[0] == "remote-cert-tls" }) tls.put("remote_certificate_tls", "none")
         block(text, "cert")?.let { tls.put("client_certificate", it) }
         block(text, "key")?.let { tls.put("client_key", it) }
         block(text, "tls-crypt")?.let { tls.put("control_wrap", obj("type" to "tls-crypt", "key" to it)) }

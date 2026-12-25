@@ -90,6 +90,7 @@ fun VpnScreen() {
             Field("Password (jika diminta)", password, secret = true) { password = it }
             TextButton({ imported = null }) { Text("Hapus config impor") }
         }
+        DiagnoseSection(servers)
         Field("Cari negara", query) { query = it }
         FilterChip(fastest, { fastest = !fastest }, { Text("Urutkan: kecepatan tertinggi") })
         Text(note)

@@ -20,7 +20,11 @@ fun LogsScreen() {
     LaunchedEffect(Unit) {
         while (true) {
             val engine = runCatching {
-                core.useLines { all -> all.toList().takeLast(150) }.map { it.replace(Regex("\u001B\\[[0-9;]*m"), "") }
+                core.useLines { all ->
+                    // Buang baris berulang agar pesan dari server VPN tetap terlihat
+                    all.filterNot { "inbound DNS packet" in it || "search process" in it || "dns:" in it || "process DNS" in it }
+                        .toList().takeLast(150)
+                }.map { it.replace(Regex("\u001B\\[[0-9;]*m"), "") }
             }.getOrDefault(emptyList())
             lines = AppLog.snapshot() + engine
             delay(1000)
