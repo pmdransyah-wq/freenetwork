@@ -28,7 +28,7 @@ fun vpnStatus(): Status {
 
 /** Minta izin VPN bila perlu, lalu jalankan service. */
 @Composable
-fun rememberStarter(): (String, List<JSONObject>) -> Unit {
+fun rememberStarter(): (String, List<JSONObject>, Boolean) -> Unit {
     val context = LocalContext.current
     var pending by remember { mutableStateOf<JSONObject?>(null) }
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
@@ -37,8 +37,8 @@ fun rememberStarter(): (String, List<JSONObject>) -> Unit {
         if (it.resultCode == Activity.RESULT_OK && request != null) FreeVpnService.start(context, request)
         else AppLog.add("Izin VPN ditolak")
     }
-    return { mode, nodes ->
-        val request = JSONObject().put("mode", mode).put("nodes", JSONArray(nodes))
+    return { mode, nodes, chosen ->
+        val request = JSONObject().put("chosen", chosen).put("mode", mode).put("nodes", JSONArray(nodes))
         val ask = VpnService.prepare(context)
         if (ask == null) FreeVpnService.start(context, request)
         else { pending = request; launcher.launch(ask) }

@@ -37,7 +37,7 @@ fun ProxyScreen(prefs: PreferencesManager) {
             prefs.set("proxy_host", host); prefs.set("proxy_port", port); prefs.set("proxy_user", user)
             prefs.set("proxy_type", if (socks) "socks" else "http")
             start("proxy", listOf(JSONObject().put("kind", "proxy").put("label", "Proxy $host").put("host", host.trim())
-                .put("port", p).put("socks", socks).put("user", user).put("password", password)))
+                .put("port", p).put("socks", socks).put("user", user).put("password", password)), true)
         }) { Text("Connect lewat proxy") }
         OutlinedButton({ FreeVpnService.stop(context) }) { Text("Disconnect") }
         StatusLine()

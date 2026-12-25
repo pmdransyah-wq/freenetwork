@@ -70,7 +70,7 @@ fun VpnScreen() {
         Button(
             onClick = {
                 if (!off) FreeVpnService.stop(context)
-                else nodes().let { if (it.isEmpty()) note = "Belum ada server. Muat ulang atau impor config." else start("vpn", it) }
+                else nodes().let { if (it.isEmpty()) note = "Belum ada server. Muat ulang atau impor config." else start("vpn", it, selected != null) }
             },
             modifier = Modifier.size(140.dp).align(Alignment.CenterHorizontally),
             shape = CircleShape,

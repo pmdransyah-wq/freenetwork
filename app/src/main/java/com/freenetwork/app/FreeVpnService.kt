@@ -104,7 +104,15 @@ class FreeVpnService : VpnService() {
                 log.path,
             )
             val dnsOnly = request.getString("mode") == "dns"
-            val nodes = if (dnsOnly) JSONArray().put(JSONObject()) else request.getJSONArray("nodes")
+            var nodes = if (dnsOnly) JSONArray().put(JSONObject()) else request.getJSONArray("nodes")
+            // Server yang terakhir berhasil dicoba lebih dulu
+            val last = prefs.get("last_server")
+            if (request.getString("mode") == "vpn") {
+                val sorted = (0 until nodes.length()).map { nodes.getJSONObject(it) }
+                    .sortedBy { if (it.optString("config").hashCode().toString() == last) 0 else 1 }
+                // Jika pengguna memilih server sendiri, pilihan itu tetap pertama
+                if (!request.optBoolean("chosen")) nodes = JSONArray(sorted)
+            }
             var lastError = "Tidak ada server"
             for (i in 0 until nodes.length()) {
                 if (stale(id)) return
@@ -117,6 +125,7 @@ class FreeVpnService : VpnService() {
                     val info = verify(id) ?: error("tidak ada respons lewat tunnel")
                     if (stale(id)) return
                     failures = 0
+                    if (request.getString("mode") == "vpn") prefs.set("last_server", item.optString("config").hashCode().toString())
                     VpnState.set(VpnState.Phase.ON, "Terhubung · $label · IP $info")
                     scheduleHealthCheck(request, id)
                     return
@@ -170,7 +179,7 @@ class FreeVpnService : VpnService() {
     }.getOrNull()
 
     private fun verify(id: Int): String? {
-        val deadline = System.currentTimeMillis() + 25000
+        val deadline = System.currentTimeMillis() + 12000
         Thread.sleep(1500)
         while (!stale(id) && System.currentTimeMillis() < deadline) {
             trace()?.let { return it }

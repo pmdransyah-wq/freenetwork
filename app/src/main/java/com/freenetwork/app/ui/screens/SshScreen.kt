@@ -42,7 +42,7 @@ fun SshScreen(prefs: PreferencesManager) {
                 "ssh_sni" to sni, "ssh_payload" to payload, "ssh_hostkey" to hostKey).forEach { prefs.set(it.first, it.second) }
             start("ssh", listOf(JSONObject().put("kind", "ssh").put("label", "SSH $host").put("host", host.trim())
                 .put("port", number).put("user", user).put("password", password).put("method", method)
-                .put("sni", sni).put("payload", payload).put("hostKey", hostKey)))
+                .put("sni", sni).put("payload", payload).put("hostKey", hostKey)), true)
         }) { Text("Simpan & Connect") }
         OutlinedButton({ FreeVpnService.stop(context) }) { Text("Disconnect") }
         if (error.isNotEmpty()) Text(error)

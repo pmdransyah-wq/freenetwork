@@ -21,7 +21,7 @@ fun DnsScreen(prefs: PreferencesManager) {
 
     ScreenColumn {
         Text("Pilihan ini juga dipakai saat VPN, SSH, atau Proxy tersambung. Sambungkan ulang setelah menggantinya.")
-        Button({ start("dns", emptyList()) }) { Text("Aktifkan DNS saja") }
+        Button({ start("dns", emptyList(), false) }) { Text("Aktifkan DNS saja") }
         OutlinedButton({ FreeVpnService.stop(context) }) { Text("Matikan") }
         StatusLine()
         listOf("Cloudflare" to "1.1.1.1", "Google" to "8.8.8.8", "Quad9" to "9.9.9.9", "AdGuard" to "94.140.14.14")

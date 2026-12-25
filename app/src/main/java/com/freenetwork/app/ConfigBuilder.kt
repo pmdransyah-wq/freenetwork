@@ -37,7 +37,7 @@ object ConfigBuilder {
             when (first("key-direction")) { "1" -> wrap.put("direction", "client"); "0" -> wrap.put("direction", "server") }
             tls.put("control_wrap", wrap)
         }
-        val endpoint = obj("type" to "openvpn-client", "tag" to "proxy", "servers" to arr(servers), "tls" to tls)
+        val endpoint = obj("type" to "openvpn-client", "tag" to "proxy", "servers" to arr(servers), "tls" to tls, "mtu" to 1400)
         first("cipher")?.let {
             endpoint.put("data_ciphers", arr(listOf("AES-256-GCM", "AES-128-GCM", it).distinct()))
             endpoint.put("data_ciphers_fallback", it)
@@ -97,7 +97,7 @@ object ConfigBuilder {
             if (uri.port > 0) server.put("server_port", uri.port)
             if (uri.scheme == "https" && uri.path.length > 1) server.put("path", uri.path)
         } else {
-            // SSH dan HTTP proxy tidak membawa UDP, jadi lewat tunnel dipakai TCP
+            // Lewat tunnel dipakai TCP: UDP sering hilang di server gratis
             server = obj("type" to if (tunnel) "tcp" else "udp", "server" to s.dns)
         }
         server.put("tag", "remote")
@@ -110,9 +110,12 @@ object ConfigBuilder {
     fun build(node: JSONObject?, s: Settings): String {
         val type = node?.getString("type")
         val endpoint = type == "openvpn-client" || type == "wireguard"
-        val rules = mutableListOf<Any>(obj("action" to "sniff"), obj("protocol" to "dns", "action" to "hijack-dns"),
+        val rules = mutableListOf<Any>(obj("action" to "sniff"), obj("protocol" to "dns", "action" to "hijack-dns"), obj("port" to 53, "action" to "hijack-dns"),
+            // Private DNS otomatis Android: tolak cepat agar kembali ke DNS biasa
+            obj("ip_cidr" to arr(listOf("172.19.0.0/30")), "port" to 853, "action" to "reject"),
             obj("ip_is_private" to true, "outbound" to "direct"))
         if (node != null) rules.add(obj("ip_version" to 6, "action" to "reject"))
+        if (node != null) rules.add(obj("network" to "udp", "port" to 443, "action" to "reject"))
         if (type == "ssh" || type == "http") rules.add(obj("network" to "udp", "action" to "reject"))
 
         val outbounds = mutableListOf<Any>(obj("type" to "direct", "tag" to "direct"))
