@@ -15,7 +15,7 @@ android {
         minSdk = 26
         targetSdk = 34
         versionCode = 1
-        versionName = "0.3"
+        versionName = "0.4"
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
         buildConfigField("String", "SERVERS_URL", "\"https://raw.githubusercontent.com/$repo/$branch/data/servers.json\"")
     }

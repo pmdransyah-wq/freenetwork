@@ -116,7 +116,6 @@ object ConfigBuilder {
             // Private DNS otomatis Android: tolak cepat agar kembali ke DNS biasa
             obj("ip_cidr" to arr(listOf("172.19.0.0/30")), "port" to 853, "action" to "reject"),
             obj("ip_is_private" to true, "outbound" to "direct"))
-        if (node != null) rules.add(obj("ip_version" to 6, "action" to "reject"))
         if (node != null) rules.add(obj("network" to "udp", "port" to 443, "action" to "reject"))
         if (type == "ssh" || type == "http") rules.add(obj("network" to "udp", "action" to "reject"))
 
@@ -124,7 +123,8 @@ object ConfigBuilder {
         if (node != null && !endpoint) outbounds.add(0, node)
 
         val tun = obj("type" to "tun", "tag" to "tun-in", "mtu" to 1400, "auto_route" to true,
-            "address" to arr(listOf("172.19.0.1/30", "fdfe:dcba:9876::1/126")))
+            // Saat VPN aktif hanya IPv4. Tanpa alamat IPv6, Android membuat aplikasi langsung memakai IPv4
+            "address" to arr(if (node != null) listOf("172.19.0.1/30") else listOf("172.19.0.1/30", "fdfe:dcba:9876::1/126")))
         if (s.bypass.isNotEmpty()) tun.put("exclude_package", arr(s.bypass))
 
         val dns = obj("servers" to arr(listOf(obj("type" to "local", "tag" to "local"), dnsServer(s, node != null))), "final" to "remote")
